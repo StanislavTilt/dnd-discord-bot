@@ -1,0 +1,13 @@
+# Бинарники
+/dndactivity.exe
+*.exe
+
+# Локальные данные и секреты
+/data/
+.env
+
+# Логи
+*.log
+
+# Сборка SDK (node_modules); сам бандл vendor/discord-sdk.js коммитим
+/.sdkbuild/node_modules/

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>D&D 2024 — Активность</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="crit-flash"></div>
+
+  <!-- Создание персонажа: показывается до раскрытия сюжета -->
+  <div id="sheet-overlay" class="sheet-overlay hidden">
+    <form id="sheet-form" class="sheet-card">
+      <div class="sheet-head">
+        <h2>🛡️ Создание персонажа</h2>
+        <p class="sheet-sub">Заполни лист, чтобы узнать сюжет похода <b id="sheet-game-title"></b></p>
+      </div>
+
+      <div class="sheet-grid">
+        <label>Имя персонажа <input name="name" type="text" maxlength="40" required /></label>
+        <label>Возраст <input name="age" type="number" min="1" max="9999" value="25" required /></label>
+        <label>Вид <select name="species" id="sheet-species"></select></label>
+        <label>Класс <select name="class" id="sheet-class"></select></label>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Характеристики <span class="hint-inline" id="array-hint"></span></h3>
+        <div class="abil-grid" id="sheet-abilities"></div>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Перки <span class="hint-inline" id="perk-hint"></span></h3>
+        <div class="chip-box" id="sheet-perks"></div>
+      </div>
+
+      <div class="sheet-cols">
+        <div class="sheet-section">
+          <h3>Оружие</h3><div class="chip-box" id="sheet-weapons"></div>
+        </div>
+        <div class="sheet-section">
+          <h3>Броня</h3><div class="chip-box" id="sheet-armor"></div>
+        </div>
+      </div>
+      <div class="sheet-cols">
+        <div class="sheet-section">
+          <h3>Снаряжение</h3><div class="chip-box" id="sheet-items"></div>
+        </div>
+        <div class="sheet-section">
+          <h3>Языки</h3><div class="chip-box" id="sheet-languages"></div>
+        </div>
+      </div>
+
+      <div class="sheet-section">
+        <h3>Предыстория</h3>
+        <textarea name="backstory" rows="3" placeholder="Кто твой герой и как он оказался здесь?"></textarea>
+      </div>
+
+      <div class="sheet-footer">
+        <span id="sheet-error" class="sheet-error"></span>
+        <button type="submit" class="roll-btn">Завершить и узнать сюжет →</button>
+      </div>
+    </form>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="dragon">🐉</span>
+      <h1 id="activity-name">D&D 2024</h1>
+    </div>
+    <div id="user-chip" class="user-chip">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="user-name">подключение…</span>
+    </div>
+  </header>
+
+  <section class="campaign hidden" id="campaign">
+    <div class="campaign-head">
+      <span class="campaign-badge">🗺️ Текущий поход</span>
+      <span class="campaign-players" id="campaign-players"></span>
+    </div>
+    <h2 id="campaign-title">—</h2>
+    <p class="campaign-seed" id="campaign-seed"></p>
+    <p class="campaign-text" id="campaign-text"></p>
+  </section>
+
+  <main class="layout">
+    <!-- Сцена с кубиком -->
+    <section class="stage">
+      <div class="dice-arena" id="arena">
+        <div class="die d20" id="die">
+          <span class="die-value" id="die-value">20</span>
+        </div>
+        <div class="shadow"></div>
+      </div>
+
+      <div class="result-banner" id="result-banner">
+        <div class="result-total" id="result-total">—</div>
+        <div class="result-detail" id="result-detail" data-empty="true">Выбери кубик и брось</div>
+      </div>
+
+      <p class="welcome" id="welcome"></p>
+    </section>
+
+    <!-- Панель управления -->
+    <aside class="controls">
+      <div class="presets" id="presets"></div>
+
+      <div class="custom-roll">
+        <input id="expr-input" type="text" placeholder="2d20+5, 4d6kh3…" autocomplete="off" />
+        <button id="roll-btn" class="roll-btn">Бросок</button>
+      </div>
+
+      <div class="adv-row">
+        <button class="adv-btn" data-mode="dis">⬇️ Помеха</button>
+        <button class="adv-btn active" data-mode="normal">Обычный</button>
+        <button class="adv-btn" data-mode="adv">⬆️ Преим.</button>
+      </div>
+
+      <div class="feed">
+        <h3>Лента стола</h3>
+        <ul id="feed-list"></ul>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Embedded App SDK — локальный бандл (same-origin), работает внутри Discord.
+       В обычном браузере включается dev-режим. -->
+  <script src="vendor/discord-sdk.js"></script>
+  <script src="app.js" type="module"></script>
+</body>
+</html>

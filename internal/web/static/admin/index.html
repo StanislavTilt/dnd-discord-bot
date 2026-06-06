@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D&D Activity — Админка</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <!-- Экран входа -->
+  <div id="login-screen" class="login-screen">
+    <form id="login-form" class="login-card">
+      <div class="login-logo">🐉</div>
+      <h1>Админ-панель</h1>
+      <p class="sub">D&D 2024 Discord Activity</p>
+      <input id="login-user" type="text" placeholder="Логин" autocomplete="username" />
+      <input id="login-pass" type="password" placeholder="Пароль" autocomplete="current-password" />
+      <button type="submit">Войти</button>
+      <div id="login-error" class="error"></div>
+    </form>
+  </div>
+
+  <!-- Панель -->
+  <div id="app" class="app hidden">
+    <aside class="sidebar">
+      <div class="logo"><span>🐉</span> D&D Admin</div>
+      <nav>
+        <button class="nav-item active" data-tab="dashboard">📊 Дашборд</button>
+        <button class="nav-item" data-tab="settings">⚙️ Настройки</button>
+        <button class="nav-item" data-tab="games">🗺️ Игры</button>
+        <button class="nav-item" data-tab="rules">📜 Правила</button>
+        <button class="nav-item" data-tab="logs">🩺 Логи</button>
+        <button class="nav-item" data-tab="rolls">🎲 История</button>
+        <button class="nav-item" data-tab="characters">🛡️ Персонажи</button>
+      </nav>
+      <button id="logout-btn" class="logout">Выйти</button>
+    </aside>
+
+    <main class="content">
+      <!-- Дашборд -->
+      <section id="tab-dashboard" class="tab">
+        <h2>Дашборд</h2>
+        <div class="cards" id="stat-cards"></div>
+        <div class="panel">
+          <h3>Распределение по источникам</h3>
+          <div id="source-bars" class="bars"></div>
+        </div>
+      </section>
+
+      <!-- Настройки -->
+      <section id="tab-settings" class="tab hidden">
+        <h2>Настройки Activity</h2>
+        <form id="settings-form" class="form-panel">
+          <label>Название активности
+            <input name="activityName" type="text" />
+          </label>
+          <label>Приветствие
+            <textarea name="welcomeMessage" rows="2"></textarea>
+          </label>
+          <label>Тема
+            <select name="theme">
+              <option value="dnd2024">D&D 2024 (красный)</option>
+              <option value="classic">Классическая</option>
+            </select>
+          </label>
+          <label>Макс. кубиков за бросок
+            <input name="maxDicePerRoll" type="number" min="1" max="200" />
+          </label>
+          <label class="check">
+            <input name="critAnimations" type="checkbox" />
+            Анимации критов (nat20 / nat1)
+          </label>
+          <label class="check">
+            <input name="botEnabled" type="checkbox" />
+            Бот включён
+          </label>
+          <button type="submit">Сохранить</button>
+          <span id="settings-saved" class="saved"></span>
+        </form>
+      </section>
+
+      <!-- Игры -->
+      <section id="tab-games" class="tab hidden">
+        <div class="games-head">
+          <h2>Игры (походы)</h2>
+          <button id="gen-game" class="gen-btn">✨ Сгенерировать поход</button>
+        </div>
+        <p class="hint">Создание через бота командой <code>/newgame</code> отправляет приглашение в чат Discord. Здесь можно сгенерировать сюжет и управлять играми.</p>
+        <div id="games-list" class="games-list"></div>
+      </section>
+
+      <!-- Правила создания персонажа -->
+      <section id="tab-rules" class="tab hidden">
+        <h2>Правила создания персонажа</h2>
+        <p class="hint">Эти настройки видит игрок при заполнении листа персонажа в Activity (D&D 2024).</p>
+        <form id="rules-form" class="form-panel" style="max-width:760px">
+          <div class="sub-block">
+            <h3>Кол-во перков по видам</h3>
+            <div id="perks-by-species" class="species-grid"></div>
+          </div>
+          <label>Стандартный набор характеристик (через запятую)
+            <input name="standardArray" type="text" />
+          </label>
+          <label>Перки (по одному в строке)
+            <textarea name="perks" rows="5"></textarea>
+          </label>
+          <div class="row">
+            <label>Оружие <textarea name="weapons" rows="6"></textarea></label>
+            <label>Броня <textarea name="armor" rows="6"></textarea></label>
+          </div>
+          <div class="row">
+            <label>Снаряжение <textarea name="items" rows="6"></textarea></label>
+            <label>Языки <textarea name="languages" rows="6"></textarea></label>
+          </div>
+          <button type="submit">Сохранить правила</button>
+          <span id="rules-saved" class="saved"></span>
+        </form>
+      </section>
+
+      <!-- Логи и диагностика -->
+      <section id="tab-logs" class="tab hidden">
+        <div class="games-head">
+          <h2>Логи и диагностика</h2>
+          <label class="autoref"><input type="checkbox" id="logs-auto" checked /> автообновление</label>
+        </div>
+        <div id="diag" class="diag-grid"></div>
+        <div class="panel" style="margin-top:16px">
+          <h3>Журнал сервера и бота (последние 300)</h3>
+          <div id="log-list" class="log-list"></div>
+        </div>
+      </section>
+
+      <!-- История бросков -->
+      <section id="tab-rolls" class="tab hidden">
+        <h2>История бросков</h2>
+        <table class="table">
+          <thead><tr><th>Время</th><th>Игрок</th><th>Источник</th><th>Выражение</th><th>Итог</th><th>Крит</th></tr></thead>
+          <tbody id="rolls-body"></tbody>
+        </table>
+      </section>
+
+      <!-- Персонажи -->
+      <section id="tab-characters" class="tab hidden">
+        <h2>Персонажи</h2>
+        <div class="char-layout">
+          <form id="char-form" class="form-panel">
+            <input type="hidden" name="id" />
+            <label>Имя <input name="name" type="text" required /></label>
+            <label>Класс <select name="class" id="char-class"></select></label>
+            <label>Вид <select name="species" id="char-species"></select></label>
+            <div class="row">
+              <label>Уровень <input name="level" type="number" min="1" max="20" value="1" /></label>
+              <label>HP <input name="hp" type="number" min="0" value="10" /></label>
+              <label>Макс. HP <input name="maxHp" type="number" min="1" value="10" /></label>
+            </div>
+            <div class="row" id="abils-row"></div>
+            <div class="form-actions">
+              <button type="submit">Сохранить</button>
+              <button type="button" id="char-reset" class="ghost">Очистить</button>
+            </div>
+          </form>
+          <div class="char-list" id="char-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="admin.js"></script>
+</body>
+</html>
